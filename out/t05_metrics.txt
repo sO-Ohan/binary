@@ -1,0 +1,9 @@
+height (edges)  : 2
+height (nodes)  : 3
+size            : 7
+leaves          : 4
+internal nodes  : 3
+sum of all data : 28
+maximum value   : 7
+depth of 5      : 2
+depth of 99     : -1

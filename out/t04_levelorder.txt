@@ -1,0 +1,6 @@
+level order      : [1, 2, 3, 4, 5, 6, 7]
+grouped by level : [[1], [2, 3], [4, 5, 6, 7]]
+  level 0 -> [1]
+  level 1 -> [2, 3]
+  level 2 -> [4, 5, 6, 7]
+number of levels : 3

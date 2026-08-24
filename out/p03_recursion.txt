@@ -1,0 +1,9 @@
+enter countdown(3)
+  enter countdown(2)
+    enter countdown(1)
+      enter countdown(0)
+        base case hit
+    leave countdown(1) -> 1
+  leave countdown(2) -> 3
+leave countdown(3) -> 6
+sum = 6

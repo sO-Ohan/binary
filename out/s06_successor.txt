@@ -1,0 +1,11 @@
+sorted order        : [20, 30, 40, 50, 60, 70, 80]
+successor of 40     : 50
+successor of 50     : 60
+successor of 80     : None
+predecessor of 60   : 50
+predecessor of 20   : None
+1st smallest        : 20
+4th smallest        : 50
+7th smallest        : 80
+floor(45) / ceil(45): 40 / 50
+floor(15) / ceil(85): None / None

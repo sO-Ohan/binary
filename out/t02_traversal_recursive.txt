@@ -1,0 +1,4 @@
+Preorder  (Root,L,R): 1 2 4 5 3 6 7 
+Inorder   (L,Root,R): 4 2 5 1 6 3 7 
+Postorder (L,R,Root): 4 5 2 6 7 3 1 
+as lists -> [1, 2, 4, 5, 3, 6, 7] [4, 2, 5, 1, 6, 3, 7] [4, 5, 2, 6, 7, 3, 1]

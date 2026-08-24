@@ -1,0 +1,7 @@
+search(60)      : 60
+search(45)      : None
+iterative(20)   : 20
+traces:
+  looking for 60 -> 50 -> 70 -> 60 FOUND
+  looking for 20 -> 50 -> 30 -> 20 FOUND
+  looking for 45 -> 50 -> 30 -> 40 NOT FOUND

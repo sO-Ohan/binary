@@ -1,0 +1,6 @@
+stack: ['A', 'B', 'C']
+pop -> C
+after: ['A', 'B']
+queue: ['A', 'B', 'C']
+popleft -> A
+after: ['B', 'C']

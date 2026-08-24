@@ -1,0 +1,545 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.86]{inconsolata}
+\usepackage[margin=1.5cm,top=1.4cm,bottom=1.6cm]{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------ colours
+\definecolor{kw}{HTML}{0B5FA5}
+\definecolor{cmt}{HTML}{5C7A3D}
+\definecolor{str}{HTML}{A8391A}
+\definecolor{num}{HTML}{8B5CF6}
+\definecolor{typec}{HTML}{B4008E}
+\definecolor{codebg}{HTML}{F7F8FA}
+\definecolor{coderule}{HTML}{0B5FA5}
+\definecolor{outbg}{HTML}{F2F1EC}
+\definecolor{outrule}{HTML}{6B7280}
+\definecolor{diagbg}{HTML}{FFFDF2}
+\definecolor{diagrule}{HTML}{C79A00}
+\definecolor{headc}{HTML}{123A63}
+\definecolor{boxrule}{HTML}{C0392B}
+\definecolor{boxbg}{HTML}{FDF3F2}
+
+% ------------------------------------------------------------------ headings
+\titleformat{\section}{\normalfont\large\bfseries\color{headc}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\color{headc}}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist[itemize]{leftmargin=1.2em,topsep=2pt,itemsep=1pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,topsep=2pt,itemsep=1pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyhead[L]{\footnotesize\color{headc}Binary Trees \& BST in Python}
+\fancyhead[R]{\footnotesize\color{headc}\leftmark}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+% ------------------------------------------------------------------ listings
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{cmt}\itshape,
+  stringstyle=\color{str},
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=4,
+  frame=leftline,
+  framerule=2.2pt,
+  rulecolor=\color{coderule},
+  backgroundcolor=\color{codebg},
+  xleftmargin=7pt,
+  framexleftmargin=7pt,
+  framexrightmargin=3pt,
+  framextopmargin=3pt,
+  framexbottommargin=3pt,
+  aboveskip=5pt,
+  belowskip=3pt,
+  morekeywords={self,None,True,False},
+  emph={Node,deque},emphstyle={\color{typec}},
+  literate={0}{{\color{num}0}}1 {1}{{\color{num}1}}1 {2}{{\color{num}2}}1
+           {3}{{\color{num}3}}1 {4}{{\color{num}4}}1 {5}{{\color{num}5}}1
+           {6}{{\color{num}6}}1 {7}{{\color{num}7}}1 {8}{{\color{num}8}}1
+           {9}{{\color{num}9}}1
+}
+\lstdefinestyle{out}{
+  basicstyle=\ttfamily\scriptsize\color{black!85},
+  frame=leftline,
+  framerule=2.2pt,
+  rulecolor=\color{outrule},
+  backgroundcolor=\color{outbg},
+  xleftmargin=7pt,
+  framexleftmargin=7pt,
+  framexrightmargin=3pt,
+  framextopmargin=3pt,
+  framexbottommargin=3pt,
+  aboveskip=2pt,
+  belowskip=5pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+}
+\lstdefinestyle{diag}{
+  basicstyle=\ttfamily\scriptsize\color{black!80},
+  frame=leftline,
+  framerule=2.2pt,
+  rulecolor=\color{diagrule},
+  backgroundcolor=\color{diagbg},
+  xleftmargin=7pt,
+  framexleftmargin=7pt,
+  framextopmargin=3pt,
+  framexbottommargin=3pt,
+  aboveskip=5pt,belowskip=5pt,
+  keepspaces=true,columns=fullflexible,
+}
+
+\newcommand{\pyf}[1]{\lstinputlisting[style=py]{code/#1.py}\normalcolor}
+\newcommand{\outp}[1]{%
+  {\footnotesize\color{outrule}\ttfamily\textbf{output:}}\par\vspace{-1pt}%
+  \lstinputlisting[style=out]{out/#1.txt}\normalcolor}
+\newcommand{\pyout}[1]{\pyf{#1}\outp{#1}}
+\newcommand{\key}[1]{\textcolor{boxrule}{\textbf{#1}}}
+\newcommand{\code}[1]{\textcolor{kw}{\texttt{#1}}}
+
+\usepackage{etoolbox}
+\AtEndEnvironment{lstlisting}{\normalcolor}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{trap}{
+  enhanced, breakable, sharp corners,
+  colback=boxbg, colframe=boxbg,
+  borderline west={2.2pt}{0pt}{boxrule},
+  boxrule=0pt, left=6pt, right=5pt, top=4pt, bottom=4pt,
+  before skip=4pt, after skip=4pt}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title
+\begin{center}
+{\LARGE\bfseries\color{headc} Binary Trees \& Binary Search Trees}\\[2pt]
+{\large\color{headc} a complete, run-it-yourself quiz guide in Python}\\[4pt]
+{\footnotesize Every code block in this document was executed; every ``output'' block is the real,
+unedited output of the code directly above it.\\
+Runnable sources: \texttt{code/}\quad$\cdot$\quad captured outputs: \texttt{out/}}
+\end{center}
+\vspace{-4pt}
+\hrule height 1pt
+\vspace{6pt}
+
+{\footnotesize
+\textbf{How to read this.} Part I is the Python you need before any tree makes sense --- skip it only if
+classes, references and recursion are already automatic for you. Part II is the plain binary tree.
+Part III is the binary search tree. Part IV is the cheat sheet you should re-read five minutes before
+the quiz. Everything builds on the two sample trees defined in \S\ref{sec:node}, so once you memorise those two
+pictures you can follow every example without scrolling back.}
+
+\vspace{4pt}
+
+% ==================================================================
+\section{Part I --- the Python you need first}
+
+\subsection{Classes, objects and \texttt{None}}
+A tree is built out of little objects that point at each other. In Python you make a blueprint for such
+an object with \code{class}, and \code{\_\_init\_\_} is the function Python runs automatically when you
+build one. \code{self} means ``this particular object''. \code{None} is Python's word for
+\emph{nothing here} --- it is what an empty child slot holds.
+\pyout{p01_class_and_none}
+
+\subsection{References: objects are never copied}
+This is the single idea that makes tree code work. A variable does not \emph{hold} an object, it
+\emph{points at} one. Two names can point at the same object, and writing through one is visible
+through the other.
+\pyout{p02_reference}
+\begin{trap}
+\key{Why every insert/delete function returns the node.} Assigning to a parameter name
+(\code{node = Node(4)}) only moves the local name; the tree is untouched. That is why the standard
+recipe is \code{node.left = insert(node.left, v)} --- the function \emph{returns} the subtree and the
+parent \emph{re-attaches} it.
+\end{trap}
+
+\subsection{Recursion}
+A tree is defined in terms of itself (``a tree is a node plus a left tree plus a right tree''), so
+recursive code on a tree is shorter than looping code. Every recursive function needs a \key{base case}
+(when to stop) and a \key{recursive step} (solve something smaller, then combine).
+\pyout{p03_recursion}
+Read that trace bottom-up: the deepest call finishes first and the answers travel back up. In a tree,
+the leaves finish before the root does. For trees the base case is almost always
+\code{if node is None: return \textless empty answer\textgreater} --- where ``empty answer'' is \code{0} for counting,
+\code{[]} for collecting, \code{True} for ``all of them satisfy...'', \code{False} for ``any of them...''.
+
+\subsection{Stack and queue}
+Depth-first traversals use a \key{stack} (last in, first out). Breadth-first (level-order) uses a
+\key{queue} (first in, first out).
+\pyout{p04_queue_stack}
+
+% ==================================================================
+\section{Part II --- the binary tree}
+
+\subsection{Vocabulary, in one picture}
+\begin{lstlisting}[style=diag]
+                    (1)  <-- ROOT: the only node with no parent
+                   /   \
+                  /     \      the line 1--2 is an EDGE
+                (2)     (3)  <-- 2 and 3 are SIBLINGS (same parent)
+                /  \    /  \      3 is the PARENT of 6 and 7
+              (4) (5) (6) (7) <-- LEAVES: no children at all
+                                  4,5,6,7 are all at LEVEL 2
+   1,2,3 are INTERNAL nodes (they have at least one child)
+   The subtree rooted at 2 is the whole piece {2,4,5}.
+   DEGREE of a node = how many children it has (0, 1 or 2 -- never more).
+\end{lstlisting}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Term} & \textbf{Meaning (for the tree above)}\\
+\midrule
+Binary tree & Every node has \emph{at most} 2 children: a left child and a right child.\\
+Root & The top node, \texttt{1}. A tree has exactly one root. An empty tree has root \code{None}.\\
+Leaf / external & A node with no children: \texttt{4, 5, 6, 7}.\\
+Internal node & A node with at least one child: \texttt{1, 2, 3}.\\
+Depth of a node & Number of edges from the \emph{root down} to it. \texttt{depth(5)=2}, \texttt{depth(1)=0}.\\
+Height of a node & Number of edges on the \emph{longest path down} to a leaf. \texttt{height(2)=1}.\\
+Height of the tree & Height of the root. Here \texttt{2} in edges, or \texttt{3} in nodes/levels.\\
+Level & All nodes at the same depth. Level $d$ can hold at most $2^{d}$ nodes.\\
+Size & Total number of nodes: \texttt{7}.\\
+Subtree & Any node together with everything below it.\\
+Ancestor / descendant & \texttt{1} is an ancestor of \texttt{5}; \texttt{5} is a descendant of \texttt{1}.\\
+\bottomrule
+\end{tabularx}
+
+\begin{trap}
+\key{Height: edges or nodes?} Both definitions are in use and they differ by exactly 1. In
+\textbf{edges}: empty tree $=-1$, single node $=0$. In \textbf{nodes} (= number of levels): empty
+tree $=0$, single node $=1$. Check which one your course uses --- \S\ref{sec:count} implements both. This guide
+says which one it means every time.
+\end{trap}
+
+\subsection{The five shapes you can be asked to name}
+\begin{lstlisting}[style=diag]
+FULL (a.k.a. strict/proper)      COMPLETE                      PERFECT
+every node has 0 or 2 children   every level full except the   full AND all leaves on
+never exactly 1                  last, which fills LEFT-first  the same level
+        1                              1                             1
+       / \                            / \                           / \
+      2   3                          2   3                          2   3
+         / \                        / \  /                         / \ / \
+        4   5                      4  5 6                         4  5 6  7
+
+BALANCED (height-balanced)          DEGENERATE / SKEWED
+at every node the two subtree       every node has exactly one child;
+heights differ by at most 1         it is really a linked list
+        1                            1
+       / \                            \
+      2   3                            2
+     /                                  \
+    4                                    3
+\end{lstlisting}
+\begin{itemize}
+\item Every \textbf{perfect} tree is complete and full; not every complete tree is full (see the tree above: node 3 has one child).
+\item A perfect tree of height $h$ (in edges) has exactly $2^{h+1}-1$ nodes, and $2^{h}$ leaves.
+\item A binary tree with $n$ nodes has height at least $\lceil \log_2(n+1)\rceil - 1$ edges (perfect) and at most $n-1$ edges (skewed).
+\item A full binary tree with $L$ leaves has exactly $L-1$ internal nodes, so $2L-1$ nodes in total.
+\item $n$ nodes have exactly $n-1$ edges --- always, in any tree.
+\end{itemize}
+
+\subsection{The \texttt{Node} class and building a tree by hand}\label{sec:node}
+This file is \texttt{code/bt.py}; \emph{every later example imports from it}, so read it once.
+\pyf{bt}
+And here is a tree assembled link by link. \code{show()} prints the tree sideways --- tilt your head
+90$^\circ$ to the left and the root is on the far left, the deepest nodes on the right.
+\pyout{t01_build}
+
+\subsection{The three depth-first traversals}
+This is the most examinable topic in the whole chapter. All three functions are \emph{identical}
+except for \emph{where} the visit line sits.
+
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Name} & \textbf{Order} & \textbf{Read it as}\\
+\midrule
+Preorder & Root, Left, Right & visit the node \emph{before} its children (copying a tree, prefix expressions)\\
+Inorder & Left, Root, Right & visit the node \emph{between} its subtrees (on a BST this gives sorted order)\\
+Postorder & Left, Right, Root & visit the node \emph{after} its children (deleting a tree, postfix expressions)\\
+\bottomrule
+\end{tabularx}
+\pyout{t02_traversal_recursive}
+
+\textbf{Doing it by hand in the exam.} Walk around the outside of the tree counter-clockwise starting
+at the root. Each node is passed three times: on its \emph{left} side, \emph{underneath} it, and on its
+\emph{right} side. Write the node down on pass 1 for preorder, pass 2 for inorder, pass 3 for postorder.
+\begin{lstlisting}[style=diag]
+             1            preorder  : write on the way DOWN-LEFT   -> 1 2 4 5 3 6 7
+           /   \          inorder   : write when passing UNDERNEATH -> 4 2 5 1 6 3 7
+          2     3         postorder : write on the way UP-RIGHT     -> 4 5 2 6 7 3 1
+         / \   / \
+        4   5 6   7       Useful checks: preorder ALWAYS starts with the root.
+                          postorder ALWAYS ends with the root.
+                          inorder puts the root between the two subtrees.
+\end{lstlisting}
+
+\subsection{The same traversals without recursion}
+If the question says ``iterative'' or ``without recursion'', you manage the stack yourself.
+\pyout{t03_traversal_iterative}
+
+\subsection{Level-order traversal (BFS)}
+The fourth traversal. It is \emph{not} depth-first and it uses a queue, never recursion.
+\pyout{t04_levelorder}
+\begin{trap}
+\key{The \texttt{len(q)} trick.} To group output one list per level, record \code{len(q)} \emph{before}
+the inner loop --- at that instant the queue holds exactly the nodes of the current level, and nothing else.
+\end{trap}
+
+\subsection{Counting things: height, size, leaves, sum, max, depth}\label{sec:count}
+Notice that all seven functions are the same three lines with a different combining rule. Learn the
+\emph{shape}, not the seven functions.
+\pyout{t05_metrics}
+
+\subsection{Searching a plain binary tree}
+There is no ordering rule, so you cannot pick a side --- you must look at both. Worst case
+$O(n)$. This limitation is precisely what a BST removes.
+\pyout{t06_search}
+
+\subsection{Inserting into a plain binary tree}
+With no ordering rule, the convention is: put the new node in the \emph{first empty slot in level
+order}. That keeps the tree complete and the height minimal.
+\pyout{t07_insert}
+
+\subsection{Deleting from a plain binary tree}
+Three steps: find the target, find the deepest-rightmost node, copy that node's value into the target,
+then unlink the deepest node. (Deletion in a \emph{BST} is completely different --- see \S\ref{sec:bstdel}.)
+\pyout{t08_delete}
+
+\subsection{Shape questions: mirror, identical, symmetric, balanced, diameter}
+\pyout{t09_shape}
+
+\subsection{Array representation --- a tree with no pointers}
+A binary tree can live inside a plain list. For the node at index $i$ (0-based):
+$\text{left}=2i+1$, $\text{right}=2i+2$, $\text{parent}=\lfloor (i-1)/2 \rfloor$. Missing children are
+stored as \code{None}. Compact for complete trees; very wasteful for skewed ones (a skewed tree of
+$n$ nodes needs an array of about $2^{n}$ slots).
+\begin{lstlisting}[style=diag]
+   index :  0    1    2    3    4    5    6
+   value : [1,   2,   3,   4,   5,   6,   7]
+             \    \    \
+              \    \    `-- children of index 2 are at 5 and 6  -> 6 and 7
+               \    `------ children of index 1 are at 3 and 4  -> 4 and 5
+                `---------- children of index 0 are at 1 and 2  -> 2 and 3
+\end{lstlisting}
+\pyout{t10_array}
+
+\subsection{Paths and Lowest Common Ancestor}\label{sec:lcaplain}
+\pyout{t11_paths}
+
+% ==================================================================
+\section{Part III --- the Binary Search Tree}
+
+\subsection{The rule, and why it pays}
+\begin{trap}
+\key{BST property.} At \emph{every} node: \emph{all} values in the left subtree are $<$ the node's
+value, and \emph{all} values in the right subtree are $>$ it. Not just the direct children --- the
+\emph{whole} subtree. This is the rule the classic ``is this a BST?'' trick question attacks (\S\ref{sec:valid}).
+\end{trap}
+Because of that rule, one comparison at a node tells you which \emph{half} of the remaining tree to
+throw away. Search, insert and delete all cost $O(h)$, where $h$ is the height: $O(\log n)$ when the
+tree is balanced, $O(n)$ when it is skewed.
+\begin{lstlisting}[style=diag]
+                 50            Everything left of 50 is < 50 : 20 30 40
+               /    \          Everything right of 50 is > 50: 60 70 80
+             30      70        Everything left of 70 is < 70 : 60
+            /  \    /  \       Everything right of 30 is > 30: 40   ...and so on
+          20   40 60    80     at EVERY node, not only at the root.
+\end{lstlisting}
+
+\subsection{Insert}
+Compare, go left or right, and when you fall off the end (\code{None}) plant the node there. A new
+node is \emph{always} inserted as a leaf.
+\pyout{s01_insert}
+\begin{trap}
+\key{Duplicates.} Most courses say a BST holds distinct values; the code above ignores a repeat. Other
+conventions send duplicates consistently to the right subtree, or keep a count in the node. State which
+convention you are using in the exam.
+\end{trap}
+
+\subsection{Search}
+\pyout{s02_search}
+
+\subsection{Inorder gives sorted order; min and max}
+\begin{trap}
+\key{Memorise this.} \textbf{Inorder traversal of a BST outputs the values in ascending sorted
+order.} Preorder and postorder do \emph{not}. Half of all BST questions are this fact in disguise:
+sorting, validating, finding the $k$th smallest, listing a range, printing in descending order
+(just do Right--Root--Left).
+\end{trap}
+The minimum is the leftmost node, the maximum is the rightmost --- no comparisons needed, just walk.
+\pyout{s03_minmax_inorder}
+
+\subsection{Delete --- the three cases}\label{sec:bstdel}
+The heaviest exam topic. Find the node, then look at how many children it has.
+\begin{lstlisting}[style=diag]
+CASE 1: LEAF (0 children)          -> just detach it. Parent's link becomes None.
+        del 20                              50                50
+                                          /    \             /   \
+                                        30      70   ==>   30     70
+                                       /  \                  \
+                                    [20]   40                 40
+
+CASE 2: ONE child                  -> the child takes the node's place. (The whole
+        del 40 (only 35 below)        subtree moves up; ordering still holds.)
+                                        30                  30
+                                       /  \                 /  \
+                                     20   [40]     ==>    20    35
+                                          /
+                                        35
+
+CASE 3: TWO children               -> DO NOT try to detach it. Instead:
+        del 70                        (a) find the INORDER SUCCESSOR = smallest value
+                                          in the RIGHT subtree = go right once, then
+             50                           left as far as possible.        -> 65
+           /    \                     (b) COPY that value into the node being deleted.
+         30     [70]                  (c) DELETE the successor from the right subtree
+                /   \                     (it has 0 or 1 child, so it is case 1 or 2).
+              60     80
+                \                     70 has 60,80 -> right subtree {60,65,80},
+                 65                   its smallest is 65, so 65 replaces 70.
+\end{lstlisting}
+Using the inorder \emph{predecessor} (largest value in the left subtree) instead is equally correct;
+the resulting tree just looks different. Either way the inorder listing stays sorted --- that is your
+self-check.
+\pyout{s04_delete}
+Trace the output above against the three cases: \texttt{20} was a leaf (case 1); \texttt{40} had only
+\texttt{35} below it (case 2, so 35 moved up); \texttt{70} had two children and its successor
+\texttt{65} replaced it (case 3); and deleting the \emph{root} \texttt{50} is nothing special --- its
+successor \texttt{60} moved up. The final inorder is still ascending, so the tree is still a BST.
+
+\subsection{Is this really a BST? (the classic trap)}\label{sec:valid}
+\pyout{s05_validate}
+\begin{trap}
+\key{The trap.} Checking only \code{node.left.data < node.data < node.right.data} is \emph{wrong} ---
+it passes the bad tree above. A node deep on the left of the root may still be larger than the root.
+The correct method carries an allowed \textbf{range} $(low, high)$ down the tree: going left tightens
+\emph{high} to the current value, going right tightens \emph{low}. Or simply: check that the inorder
+list is strictly increasing.
+\end{trap}
+
+\subsection{Successor, predecessor, $k$th smallest, floor and ceiling}\label{sec:succ}
+All of these are ``walk down and remember the last useful turn''.
+\pyout{s06_successor}
+
+\subsection{Lowest Common Ancestor and range queries in a BST}
+In a BST you do not need to search both subtrees like you did in \S\ref{sec:lcaplain} --- the ordering tells you
+where to go, so LCA becomes a single walk down: the answer is the first node where the two values
+\emph{split}.
+\pyout{s07_lca_range}
+
+\subsection{Balance: why insertion order decides your complexity}
+\pyout{s08_balance}
+\begin{trap}
+\key{The worst case is the common case.} Inserting \emph{already sorted} data into a plain BST produces
+a fully skewed tree --- a linked list with extra pointers, $O(n)$ per operation. Building from the
+\emph{middle} outwards gives the minimum possible height $\lceil\log_2(n+1)\rceil$. Self-balancing
+trees (AVL, red-black) exist precisely to fix this automatically; a plain BST does not.
+\end{trap}
+
+\subsection{Rebuilding a BST from a traversal, and the cost of shape}
+\pyout{s09_extras}
+\begin{trap}
+\key{How many traversals do you need to rebuild a tree?} For a \textbf{BST}, \emph{preorder alone}
+is enough (or postorder alone) --- because the inorder is just the sorted version of the same values,
+so you already have two traversals. For a \textbf{plain binary tree} you need \emph{two}: inorder plus
+either preorder or postorder. Preorder + postorder alone is \emph{not} enough (it cannot tell a single
+left child from a single right child).
+\end{trap}
+
+% ==================================================================
+\section{Part IV --- five-minutes-before-the-quiz sheet}
+
+\subsection{Complexity}
+$n$ = number of nodes, $h$ = height. In a balanced tree $h=O(\log n)$; in a skewed tree $h=n$.
+
+\begin{tabularx}{\linewidth}{@{}lXlll@{}}
+\toprule
+\textbf{Operation} & \textbf{Structure} & \textbf{Best/Avg} & \textbf{Worst} & \textbf{Space}\\
+\midrule
+Search & plain binary tree & $O(n)$ & $O(n)$ & $O(h)$ stack\\
+Insert (level-order) & plain binary tree & $O(n)$ & $O(n)$ & $O(n)$ queue\\
+Delete & plain binary tree & $O(n)$ & $O(n)$ & $O(n)$ queue\\
+Any traversal & any binary tree & $O(n)$ & $O(n)$ & $O(h)$ / $O(n)$\\
+\midrule
+Search & \textbf{BST} & $O(\log n)$ & $O(n)$ skewed & $O(h)$\\
+Insert & \textbf{BST} & $O(\log n)$ & $O(n)$ skewed & $O(h)$\\
+Delete & \textbf{BST} & $O(\log n)$ & $O(n)$ skewed & $O(h)$\\
+Min / Max & \textbf{BST} & $O(\log n)$ & $O(n)$ skewed & $O(1)$ iter.\\
+Sorted output & \textbf{BST} & $O(n)$ inorder & $O(n)$ & $O(h)$\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Formulas worth memorising}
+\begin{itemize}
+\item Max nodes at level $d$: $2^{d}$ \quad(root is level 0).
+\item Max nodes in a tree of height $h$ edges: $2^{h+1}-1$; that tree is \emph{perfect}.
+\item Min height for $n$ nodes: $\lceil\log_2(n+1)\rceil-1$ edges. Max height: $n-1$ edges.
+\item A perfect tree of $n$ nodes has $(n+1)/2$ leaves --- about half of all nodes are leaves.
+\item Full tree: $\#\text{leaves} = \#\text{internal nodes} + 1$.
+\item Any tree with $n$ nodes has $n-1$ edges.
+\end{itemize}
+
+\subsection{Traps that cost marks}
+\begin{enumerate}
+\item Forgetting to \emph{re-assign}: it is \code{root = insert(root, v)}, never a bare \code{insert(root, v)}.
+\item Validating a BST by only comparing a node with its direct children (\S\ref{sec:valid}).
+\item Mixing the two height definitions (edges vs nodes) inside one answer.
+\item In BST delete case 3, detaching the node instead of copying the successor's value into it.
+\item Claiming preorder or postorder of a BST is sorted. \emph{Only inorder is.}
+\item Using recursion for level-order, or a queue for depth-first. Stack $\Rightarrow$ DFS, queue $\Rightarrow$ BFS.
+\item Saying BST search is $O(\log n)$ with no qualifier --- it is $O(h)$, which is $O(n)$ when skewed.
+\item Missing the \code{if node is None} base case, giving \texttt{AttributeError} or \texttt{RecursionError}.
+\end{enumerate}
+
+\subsection{Self-test (answers below)}
+\begin{enumerate}
+\item Preorder of a tree is \texttt{A B D E C F}; inorder is \texttt{D B E A C F}. What is the root, and what is A's left subtree?
+\item A BST receives \texttt{8, 3, 10, 1, 6, 14, 4, 7, 13} in that order. Give its inorder, and its height in edges.
+\item In that BST, delete \texttt{3}. Which node replaces it and why?
+\item Which traversal of a BST prints the values in \emph{descending} order?
+\item A perfect binary tree has 63 nodes. What is its height in edges, and how many leaves?
+\item Is a tree with root 10, left child 5, and 5's right child 12 a valid BST?
+\item You must find the 3rd smallest element in a BST. Which traversal, and where do you stop?
+\end{enumerate}
+
+{\footnotesize\color{black!70}
+\textbf{Answers.}
+(1)~Preorder starts with the root, so the root is \texttt{A}; in the inorder list everything before
+\texttt{A} is its left subtree, so it is \texttt{\{D, B, E\}} with \texttt{B} as that subtree's root.
+(2)~Inorder is the sorted values \texttt{1 3 4 6 7 8 10 13 14}; the deepest path is
+$8\to3\to6\to4$ (or $\to7$), so the height is \texttt{3} edges.
+(3)~\texttt{3} has two children (1 and 6), so it is case 3: the inorder successor is the smallest value
+in its right subtree $\{6,4,7\}$, which is \texttt{4}; 4's value is copied into the node and the old 4
+is deleted.
+(4)~Reverse inorder: Right--Root--Left.
+(5)~$2^{h+1}-1=63 \Rightarrow h=5$ edges, and $2^{5}=32$ leaves.
+(6)~No --- 12 sits in the left subtree of 10 but $12>10$. Every parent--child pair is locally fine,
+which is exactly the trap from \S\ref{sec:valid}.
+(7)~Inorder, because it emits values in ascending order; stop as soon as the counter reaches 3
+(see \code{kth\_smallest} in \S\ref{sec:succ}) --- no need to traverse the rest of the tree.}
+
+\vspace{6pt}
+\hrule height 0.6pt
+\vspace{4pt}
+{\footnotesize To re-run anything: \texttt{cd code \&\& python3 s04\_delete.py}. Every file is
+self-contained apart from \texttt{bt.py}, which holds the \texttt{Node} class and the two sample trees.}
+
+\end{document}

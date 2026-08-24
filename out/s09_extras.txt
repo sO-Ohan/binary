@@ -1,0 +1,9 @@
+preorder in      : [50, 30, 20, 40, 70, 60, 80]
+rebuilt levels   : [[50], [30, 70], [20, 40, 60, 80]]
+preorder matches : True
+inorder (sorted) : [20, 30, 40, 50, 60, 70, 80]
+
+n = 31 nodes. Comparisons needed to find the value 31:
+  balanced BST (height 5) : 5
+  skewed   BST (height 31): 31
+  -> O(log n) vs O(n): same data, same code, 6x the work.

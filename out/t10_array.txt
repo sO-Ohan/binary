@@ -1,0 +1,13 @@
+index : [0, 1, 2, 3, 4, 5, 6]
+value : [1, 2, 3, 4, 5, 6, 7]
+  i=0 value=1 left=2 right=3 parent=None
+  i=1 value=2 left=4 right=5 parent=1
+  i=2 value=3 left=6 right=7 parent=1
+  i=3 value=4 left=None right=None parent=2
+  i=4 value=5 left=None right=None parent=2
+  i=5 value=6 left=None right=None parent=3
+  i=6 value=7 left=None right=None parent=3
+array -> tree -> levels : [[1], [2, 3], [4, 5, 6, 7]]
+tree  -> array          : [1, 2, 3, 4, 5, 6, 7]
+gappy levels            : [[1], [2, 3], [4, 5, 7]]
+gappy back to array     : [1, 2, 3, 4, 5, None, 7]

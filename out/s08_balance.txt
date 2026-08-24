@@ -1,0 +1,22 @@
+insert sorted -> levels : [[10], [20], [30], [40], [50], [60], [70]]
+               height    : 7 (= n, degenerate: acts like a linked list)
+middle-out    -> levels : [[40], [20, 60], [10, 30, 50, 70]]
+               height    : 3 (= ceil(log2(n+1)), minimum possible)
+both hold the same values: True
+rebalanced skewed tree  : [[40], [20, 60], [10, 30, 50, 70]] height: 3
+--- balanced tree, sideways ---
+          70
+     60
+          50
+40
+          30
+     20
+          10
+--- skewed tree, sideways ---
+                              70
+                         60
+                    50
+               40
+          30
+     20
+10

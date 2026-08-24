@@ -1,0 +1,5 @@
+contains 6      : True
+contains 99     : False
+find_node(5)    : 5
+find_node(99)   : None
+contains_bfs 7  : True

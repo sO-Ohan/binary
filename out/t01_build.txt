@@ -1,0 +1,13 @@
+root          = 1
+root.left     = 2
+root.right    = 3
+root.left.left= 4
+4's children  = None None
+--- tree drawn sideways (rotate your head 90 deg left) ---
+          7
+     3
+          6
+1
+          5
+     2
+          4

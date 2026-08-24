@@ -1,0 +1,7 @@
+good tree -> is_bst_WRONG : True
+good tree -> is_bst       : True
+good tree -> inorder check: True
+bad  tree -> is_bst_WRONG : True   <-- WRONG ANSWER
+bad  tree -> is_bst       : False
+bad  tree -> inorder check: False
+bad tree inorder          : [20, 30, 60, 50, 70] <- 60 out of place
